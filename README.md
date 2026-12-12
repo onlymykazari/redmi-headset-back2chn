@@ -129,6 +129,19 @@ settings put global 'silentUpgrade<MAC 后五位>' false
 
 本项目仅用于个人设备兼容性研究。修改系统行为存在风险，请自行评估并做好回滚准备。本项目不包含任何厂商固件、系统 APK 或云端资源。
 
+## 自动发布（GitHub Actions）
+
+`.github/workflows/release.yml` 在推送 `v*` 标签时自动构建并发布 Release（也可以手动 `workflow_dispatch` 指定 tag）。
+
+签名一致性依赖两个仓库 Secret（Settings → Secrets and variables → Actions）：
+
+| Secret | 内容 |
+|---|---|
+| `KEYSTORE_BASE64` | 发布用 keystore 的 base64，例如 `base64 -w0 release.keystore` |
+| `KEYSTORE_PASSWORD` | keystore 与 key 的密码 |
+
+未配置 `KEYSTORE_BASE64` 时，workflow 会生成临时签名（仅用于验证构建，不能覆盖安装已发布的版本）。
+
 ## License
 
 MIT
