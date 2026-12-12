@@ -96,6 +96,28 @@ sh /data/adb/lspd/cli modules disable com.eta.bthook
 
 或直接卸载 `com.eta.bthook`，重启蓝牙进程后恢复原状。模块不做任何持久化修改。
 
+## 屏蔽固件更新（默认启用）
+
+模块同时拦截系统侧三个入口：
+
+| 入口 | 目标 | 行为 |
+|---|---|---|
+| 自动静默升级 | `FragmentHandler.startSilentUpgrade(...)` | 直接返回 |
+| 在线版本回调 | `FragmentHandler.notifyOnlineVersion(...)` | 不再回调 |
+| 手动升级页 | `FirmwareUpdateActivity.onCreate(...)` | 打开即关闭 |
+
+还可以再加一层零代码的系统设置（一档）：
+
+```bash
+settings put global 'silentUpgrade<MAC 后五位>' false
+```
+
+例如设备 MAC 以 `8F:AF` 结尾时键名就是 `silentUpgrade8F:AF`。
+
+> 二档（用 `pm disable` 禁用 `FirmwareUpdateActivity`）一般不会卡开机——Activity 不参与开机启动流程，风险主要在误禁用 service/receiver 组件。本模块已在进程内拦截，不需要二档。
+
+需要临时升级耳机时：先禁用模块（`sh /data/adb/lspd/cli modules disable com.eta.bthook`），重启蓝牙进程，升级完成后再启用。
+
 ## 影响范围
 
 - 仅注入 `com.xiaomi.bluetooth` / `com.android.bluetooth` 进程；
